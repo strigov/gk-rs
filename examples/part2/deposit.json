@@ -1,0 +1,30 @@
+{
+  "checks": [
+    {
+      "type": "deposit",
+      "input": {
+        "standard_case": true,
+        "principal_kopecks": 10000000,
+        "received_on": "2024-01-15",
+        "returned_on": "2024-07-15",
+        "terms": {
+          "kind": "fixed",
+          "maturity": "2024-07-15",
+          "basis_points": 1200,
+          "demand_basis_points": 100
+        },
+        "capitalization": {
+          "kind": "quarterly"
+        }
+      }
+    },
+    {
+      "type": "contract_period",
+      "input": {
+        "standard_case": true,
+        "basis": "letter_of_credit",
+        "anchor": "2025-10-31"
+      }
+    }
+  ]
+}

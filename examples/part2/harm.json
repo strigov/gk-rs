@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "type": "lost_earnings",
+      "input": {
+        "standard_case": true,
+        "earnings": {
+          "type": "employment",
+          "months_kopecks": [
+            6000000,
+            6300000,
+            6600000
+          ]
+        },
+        "loss_basis_points": 2500,
+        "necessary_costs_kopecks": 180000
+      }
+    },
+    {
+      "type": "harm_index",
+      "input": {
+        "standard_case": true,
+        "payment_kopecks": 1575000,
+        "previous_minimum_kopecks": 1700000,
+        "current_minimum_kopecks": 1870000
+      }
+    }
+  ]
+}

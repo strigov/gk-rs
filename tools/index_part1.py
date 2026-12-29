@@ -1,8 +1,9 @@
 """Воспроизводит указатель статей из локальных HTML-снимков. Нужен beautifulsoup4.
 
 python tools/index_part1.py target/cp.html target/kontur.html target/la.html
+python tools/index_part1.py --part 2 target/cp2.html target/kontur2.html target/la2.html
 Проверка ничего не перезаписывает. Для обновления индекса добавьте --write.
-Источники снимков и порядок обновления описаны в docs/part1.md.
+Источники снимков и порядок обновления описаны в docs/part1.md и docs/part2.md.
 """
 
 import argparse
@@ -57,7 +58,7 @@ def headings(soup):
             yield label, a["href"]
 
 
-def articles(soup):
+def articles(soup, document):
     result = {}
     chapter = None
     for label, href in headings(soup):
@@ -66,7 +67,7 @@ def articles(soup):
             chapter, name = match.groups()
             yield "chapter", (chapter, name)
             continue
-        source = re.fullmatch(r"/document/cons_doc_LAW_5142/([a-f0-9]{40})/", href)[1]
+        source = re.fullmatch(rf"/document/cons_doc_LAW_{document}/([a-f0-9]{{40}})/", href)[1]
         if "Утратил" in label:
             rows = [(n, "Утратила силу") for n in re.findall(r"[Сс]татья (\d+(?:\.\d+)?(?:-\d+)?)", label)]
         else:
@@ -77,7 +78,7 @@ def articles(soup):
             yield "article", (n, chapter, title, source)
 
 
-def structure(soup):
+def structure(soup, prior=()):
     """Нумерация из самого акта, без сносок и редакционных примечаний."""
     body = soup.select_one("#js-doc-text-content-part")
     for comment in body.select(".dt-r,.dt-rc"):
@@ -87,7 +88,7 @@ def structure(soup):
     links = defaultdict(list)
     for node in body.find_all(recursive=False):
         text = " ".join(node.text.split())
-        if node.name in ("h2", "h3"):
+        if node.name in ("h2", "h3", "h4", "h5"):
             m = re.match(r"Статья ([\d.-]+?)\.? ", text)
             article = m[1] if m and "тратил" not in text else None
             if article:
@@ -103,7 +104,7 @@ def structure(soup):
             points[article].append(m[1])
         # В «пунктом 2 статьи 28» ссылкой иногда размечено только «пунктом 2».
         links[article].extend(article_refs(text))
-    numbers = list(points)
+    numbers = [*prior, *points]
     positions = {n: i for i, n in enumerate(numbers)}
     references = {
         n: resolve_refs(n, items, numbers, positions)
@@ -117,16 +118,24 @@ def main():
     for name in ["consultant", "kontur", "legalacts"]:
         parser.add_argument(name, type=Path)
     parser.add_argument("--write", action="store_true")
+    parser.add_argument("--part", type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1] / "crates"
+    document, expected, prior = 5142, range(1, 454), []
+    if args.part == 2:
+        document, expected = 9027, range(454, 1110)
+        # Вторая часть прямо отсылает к общим нормам первой, в частности к ст. 395.
+        first = (root / "gk-part-1/rules/index.psv").read_text(encoding="utf-8")
+        prior = [row[0] for row in (line.split("|") for line in first.splitlines()) if row[3]]
     toc = read(args.consultant)
     def labels(soup):
         return [s.split(". ", 1)[0] for s, _ in headings(soup) if s.startswith(("Статья ", "Глава "))]
     assert labels(toc) == labels(read(args.legalacts)), "Различаются оглавления"
-    points, references = structure(read(args.kontur))
+    points, references = structure(read(args.kontur), prior)
     assert points, "Не найдены статьи"
     files = {"chapters.psv": [], "index.psv": []}
     live, base = set(), set()
-    for kind, row in articles(toc):
+    for kind, row in articles(toc, document):
         if kind == "chapter":
             files["chapters.psv"].append("|".join(row))
             continue
@@ -139,9 +148,9 @@ def main():
             fields = ",".join(points[n] or ["0"])
         files["index.psv"].append("|".join([n, chapter, title, fields, source, ",".join(references.get(n, []))]))
     assert live == points.keys()
-    assert base == set(range(1, 454))
+    assert base == set(expected)
     for file, rows in files.items():
-        path = Path(__file__).resolve().parents[1] / "crates/gk-part-1/rules" / file
+        path = root / f"gk-part-{args.part}/rules" / file
         data = "\n".join(rows) + "\n"
         if args.write:
             path.write_text(data, encoding="utf-8", newline="\n")

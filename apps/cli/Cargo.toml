@@ -10,6 +10,7 @@ path = "src/main.rs"
 
 [dependencies]
 gk-part-1.workspace = true
+gk-part-2.workspace = true
 legal-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true

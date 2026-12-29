@@ -1,0 +1,18 @@
+{
+  "checks": [
+    {
+      "type": "defect",
+      "input": {
+        "standard_case": true,
+        "transferred_on": "2022-05-02",
+        "delivered_on": "2022-05-12",
+        "notice_on": "2024-05-18",
+        "proven_discovery_on": "2024-05-06",
+        "as_of": "2026-11-12",
+        "reasonable": {
+          "known": true
+        }
+      }
+    }
+  ]
+}

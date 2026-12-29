@@ -1,0 +1,48 @@
+{
+  "checks": [
+    {
+      "type": "rule",
+      "input": {
+        "id": "810:1:1",
+        "facts": {
+          "Заём подлежит возврату по востребованию": true,
+          "Договор не установил иного срока": true
+        }
+      }
+    },
+    {
+      "type": "loan",
+      "input": {
+        "standard_case": true,
+        "principal_kopecks": 10000000,
+        "issued_on": "2024-01-31",
+        "due": {
+          "demanded_on": "2024-02-01"
+        },
+        "terms": {
+          "fixed_basis_points": 1200
+        },
+        "returned_on": "2024-03-06",
+        "rates": [
+          {
+            "from": "2024-03-05",
+            "through": "2024-03-06",
+            "basis_points": 1600
+          }
+        ]
+      }
+    },
+    {
+      "type": "limitation",
+      "input": {
+        "as_of": "2024-03-05",
+        "start": {
+          "type": "demand",
+          "incurred_on": "2024-01-31",
+          "demanded_on": "2024-02-01",
+          "grace_until": "2024-03-04"
+        }
+      }
+    }
+  ]
+}

@@ -14,7 +14,7 @@ const ART_395: Provision = Provision::article(395);
 const RATE_RULE: Provision = ART_395.point(1);
 
 /// Оба дня входят в период действия ставки. 100 базисных пунктов = 1 % годовых.
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Rate {
     pub from: NaiveDate,

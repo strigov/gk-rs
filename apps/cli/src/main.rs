@@ -7,12 +7,13 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use gk_part_1::{chapter11, chapter12, part1};
+use gk_part_1::{chapter11, chapter12};
+use gk_part_2::combined;
 use legal_core::Report;
 use serde::{Serialize, de::DeserializeOwned};
 
 const HELP: &str = "\
-gk — часть первая ГК РФ
+gk — части первая и вторая ГК РФ
 
 Запуск
   gk --catalog [номер главы] [--json]
@@ -26,7 +27,7 @@ gk — часть первая ГК РФ
   --catalog     Вывести оглавление, в JSON также показать правила
   --article     Показать условия, последствия и источник
   --template    Создать JSON с неизвестными значениями фактов
-  --case        Выполнить набор проверок по части первой
+  --case        Выполнить набор проверок по обеим частям ГК РФ
   --limitation  Рассчитать исковую давность по главе 12
   -             Прочитать дело из стандартного ввода (JSON в UTF-8)
   --json        Вывести отчёт в JSON с пояснениями к расчёту
@@ -35,6 +36,8 @@ gk — часть первая ГК РФ
   cargo run -- --article 123.20-4
   cargo run -- --template 421:1:1
   cargo run -- --case examples/part1/contract.json
+  cargo run -- --catalog 47.1
+  cargo run -- --case examples/part2/sale.json
   cargo run -- examples/month.json
   cargo run -- --json examples/month.json
   cargo run -- --limitation --json examples/limitation/recognition.json
@@ -93,19 +96,26 @@ fn run() -> Result<ExitCode, String> {
 
     let selector = source.as_deref().and_then(Path::to_str);
     if mode == Some("--catalog") {
-        let articles = part1::articles()
-            .iter()
+        let articles = combined::articles()
             .filter(|a| selector.is_none_or(|chapter| chapter == a.chapter))
             .collect::<Vec<_>>();
         if articles.is_empty() {
-            return Err("Нет такой главы в части первой.".into());
+            return Err("Нет такой главы в частях первой и второй.".into());
         }
         if json {
             return print_json(&articles, ExitCode::SUCCESS);
         }
-        let mut listing = format!("{} · {}", part1::RULES.title, part1::RULES.edition);
+        let mut listing = String::new();
         let mut chapter = "";
+        let mut part = "";
         for a in articles {
+            if a.rules.title != part {
+                if !part.is_empty() {
+                    listing.push_str("\n\n");
+                }
+                part = a.rules.title;
+                listing.push_str(&format!("{part} · {}", a.rules.edition));
+            }
             if a.chapter != chapter {
                 chapter = a.chapter;
                 listing.push_str(&format!("\n\nГлава {chapter}. {}", a.chapter_title));
@@ -115,13 +125,13 @@ fn run() -> Result<ExitCode, String> {
         return print_output(listing, ExitCode::SUCCESS);
     }
     if mode == Some("--template") {
-        let case = part1::Case::template(selector.ok_or("Укажите номер статьи или ветвь.")?)?;
+        let case = combined::Case::template(selector.ok_or("Укажите номер статьи или ветвь.")?)?;
         return print_json(&case, ExitCode::SUCCESS);
     }
     if mode == Some("--article") {
         let number = selector.ok_or("Укажите номер статьи.")?;
         let article =
-            part1::article(number).ok_or_else(|| format!("Неизвестная статья «{number}»."))?;
+            combined::article(number).ok_or_else(|| format!("Неизвестная статья «{number}»."))?;
         if json {
             return print_json(article, ExitCode::SUCCESS);
         }
@@ -130,7 +140,8 @@ fn run() -> Result<ExitCode, String> {
     let path = source.ok_or("Укажите файл или знак «-». См. gk --help.")?;
     match mode {
         Some("--case") => {
-            let report = read_request::<part1::Case>(&path, "части первой")?.evaluate()?;
+            let report =
+                read_request::<combined::Case>(&path, "частей первой и второй")?.evaluate()?;
             let code = if report.is_resolved() {
                 ExitCode::SUCCESS
             } else {

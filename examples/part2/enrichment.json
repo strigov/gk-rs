@@ -1,0 +1,41 @@
+{
+  "checks": [
+    {
+      "type": "enrichment",
+      "input": {
+        "standard_case": true,
+        "transfer": {
+          "type": "ordinary"
+        },
+        "principal_kopecks": 366000,
+        "received_on": "2024-02-01",
+        "through": "2024-03-01",
+        "known_on": {
+          "known": "2024-02-28"
+        },
+        "first_day": "following",
+        "rates": [
+          {
+            "from": "2024-02-29",
+            "through": "2024-03-01",
+            "basis_points": 1600
+          }
+        ]
+      }
+    },
+    {
+      "type": "enrichment",
+      "input": {
+        "standard_case": true,
+        "transfer": {
+          "type": "subsistence",
+          "good_faith": true,
+          "counting_error": false
+        },
+        "principal_kopecks": 500000,
+        "received_on": "2024-02-01",
+        "through": "2024-03-01"
+      }
+    }
+  ]
+}

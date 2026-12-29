@@ -1,0 +1,28 @@
+{
+  "checks": [
+    {
+      "type": "contract_period",
+      "input": {
+        "basis": "supply_terms",
+        "anchor": "2025-01-31",
+        "standard_case": true
+      }
+    },
+    {
+      "type": "supply_loss",
+      "input": {
+        "standard_case": true,
+        "claimant": "buyer",
+        "quantity": 5,
+        "contract_unit_kopecks": 10000,
+        "valuation": {
+          "type": "replacement",
+          "reasonable_time": true,
+          "reasonable_price": true,
+          "unit_kopecks": 12500
+        },
+        "other_losses_kopecks": 1000
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "type": "rule",
+      "input": {
+        "id": "454:1:1",
+        "facts": {
+          "Стороны согласовали передачу вещи в собственность за деньги": true
+        }
+      }
+    },
+    {
+      "type": "exchange",
+      "input": {
+        "standard_case": true,
+        "delivered_on": "2025-02-16",
+        "requested_on": "2025-03-03",
+        "excluded_by_list": false,
+        "unused": true,
+        "properties_preserved": true,
+        "purchase_proven": true,
+        "paid_kopecks": 450000,
+        "stock": {
+          "available": 475000
+        }
+      }
+    }
+  ]
+}

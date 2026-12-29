@@ -3,7 +3,7 @@
 use super::RULES;
 use crate::chapter11::Calendar;
 use chrono::NaiveDate;
-use legal_core::{Issue, IssueKind, Provision, Report};
+use legal_core::{Issue, IssueKind, Provision, Report, Trace};
 use serde::{Deserialize, Serialize};
 use std::fmt::{self, Display};
 
@@ -82,53 +82,76 @@ impl WorkingNotice {
                     "Нужно проверить обязанность заявителя, применимый календарь и специальные правила.",
                 ));
             }
-            let calendar = self.calendar.provider();
-            let mut day = self.anchor;
             trace.apply(
                 rule,
-                format!("{action} — {day}. На направление документа отведено три рабочих дня."),
-            );
-            trace.apply(
-                Provision::article(191),
                 format!(
-                    "День события не включаем. Со следующего дня проверяем даты по календарю «{}».",
-                    calendar.name()
+                    "{action} — {}. На направление документа отведено три рабочих дня.",
+                    self.anchor
                 ),
             );
-            let mut counted = 0;
-            while counted < 3 {
-                day = day.succ_opt().ok_or_else(|| {
-                    Issue::new(
-                        IssueKind::InvalidInput,
-                        rule,
-                        "date_out_of_range",
-                        "Расчёт выходит за пределы поддерживаемого диапазона дат.",
-                    )
-                })?;
-                match calendar.is_working_day(day) {
-                    Some(true) => {
-                        counted += 1;
-                        trace.apply(rule, format!("{day} — рабочий день № {counted} из 3."));
-                    }
-                    Some(false) => {
-                        trace.apply(rule, format!("{day} — нерабочий день, пропускаем."))
-                    }
-                    None => {
-                        return Err(Issue::new(
-                            IssueKind::MissingFacts,
-                            rule,
-                            "calendar_day",
-                            format!(
-                                "Для продолжения расчёта нужен статус дня {day} по календарю «{}».",
-                                calendar.name()
-                            ),
-                        ));
-                    }
-                }
-            }
-            Ok(WorkingResult { last_day: day })
+            let last_day = working_day(
+                self.anchor,
+                std::num::NonZeroU8::new(3).unwrap(),
+                self.calendar,
+                rule,
+                trace,
+            )?;
+            Ok(WorkingResult { last_day })
         })
     }
+}
+
+/// Отсчёт от следующего дня. Используется для коротких сроков в рабочих
+/// днях, включая банковские расчёты второй части.
+pub fn working_day(
+    anchor: NaiveDate,
+    count: std::num::NonZeroU8,
+    calendar: Calendar,
+    rule: Provision,
+    trace: &mut Trace,
+) -> Result<NaiveDate, Issue> {
+    let calendar = calendar.provider();
+    let mut day = anchor;
+    trace.apply(
+        Provision::article(191),
+        format!(
+            "День события не включаем. Со следующего дня проверяем даты по календарю «{}».",
+            calendar.name()
+        ),
+    );
+    let mut counted = 0;
+    while counted < count.get() {
+        day = day.succ_opt().ok_or_else(|| {
+            Issue::new(
+                IssueKind::InvalidInput,
+                rule,
+                "date_out_of_range",
+                "Расчёт выходит за пределы поддерживаемого диапазона дат.",
+            )
+        })?;
+        match calendar.is_working_day(day) {
+            Some(true) => {
+                counted += 1;
+                trace.apply(
+                    rule,
+                    format!("{day} — рабочий день № {counted} из {}.", count),
+                );
+            }
+            Some(false) => trace.apply(rule, format!("{day} — нерабочий день, пропускаем.")),
+            None => {
+                return Err(Issue::new(
+                    IssueKind::MissingFacts,
+                    rule,
+                    "calendar_day",
+                    format!(
+                        "Для продолжения расчёта нужен статус дня {day} по календарю «{}».",
+                        calendar.name()
+                    ),
+                ));
+            }
+        }
+    }
+    Ok(day)
 }
 
 #[cfg(test)]

@@ -1,6 +1,8 @@
 //! Общие типы заключения и обоснования правового вывода.
 #![forbid(unsafe_code)]
 
+pub mod catalog;
+
 use serde::{Deserialize, Serialize};
 use std::fmt::{self, Display};
 
