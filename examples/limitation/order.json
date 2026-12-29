@@ -1,0 +1,16 @@
+{
+  "as_of": "2022-05-24",
+  "start": { "type": "fixed", "due_on": "2017-01-24" },
+  "events": [
+    {
+      "type": "court",
+      "filed_on": "2017-09-11",
+      "outcome": { "type": "order_cancelled", "on": "2020-11-25" }
+    },
+    {
+      "type": "court",
+      "filed_on": "2022-05-24",
+      "outcome": { "type": "pending" }
+    }
+  ]
+}

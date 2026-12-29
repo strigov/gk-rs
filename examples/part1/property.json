@@ -1,0 +1,25 @@
+{
+  "checks": [
+    {
+      "type": "shares",
+      "input": {
+        "kind": "expense",
+        "standard_case": true,
+        "total_kopecks": 100001,
+        "owners": [
+          { "name": "Вера", "share": { "numerator": 1, "denominator": 3 } },
+          { "name": "Антон", "share": { "numerator": 2, "denominator": 3 } }
+        ]
+      }
+    },
+    {
+      "type": "statutory_period",
+      "input": {
+        "basis": "immovable_share",
+        "standard_case": true,
+        "anchor": "2025-01-31",
+        "action": { "type": "general", "performed_at": "2025-02-28T18:30:00" }
+      }
+    }
+  ]
+}

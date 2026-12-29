@@ -1,0 +1,15 @@
+[package]
+name = "gk-rs"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "gk"
+path = "src/main.rs"
+
+[dependencies]
+gk-part-1.workspace = true
+legal-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true

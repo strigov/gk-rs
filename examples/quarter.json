@@ -1,0 +1,9 @@
+{
+  "source": "other_legal_act",
+  "term": {
+    "type": "period",
+    "from": { "type": "date", "date": "2025-09-30" },
+    "period": { "unit": "quarters", "count": 1 }
+  },
+  "action": { "type": "date_only" }
+}

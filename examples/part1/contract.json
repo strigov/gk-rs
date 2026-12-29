@@ -1,0 +1,32 @@
+{
+  "checks": [
+    {
+      "type": "rule",
+      "input": {
+        "id": "429:4:1",
+        "facts": {
+          "Срок заключения основного договора не установлен предварительным договором": true
+        }
+      }
+    },
+    {
+      "type": "statutory_period",
+      "input": {
+        "basis": "preliminary",
+        "standard_case": true,
+        "anchor": "2025-01-31"
+      }
+    },
+    {
+      "type": "formation",
+      "input": {
+        "standard_case": true,
+        "offer_received": "2026-01-27T11:00:00",
+        "sent": "2026-01-30T16:12:00",
+        "received": "2026-02-02T09:00:00",
+        "response": "acceptance",
+        "cutoff_exclusive": "2026-02-03T00:00:00"
+      }
+    }
+  ]
+}

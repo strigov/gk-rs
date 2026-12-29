@@ -1,0 +1,9 @@
+{
+  "source": "transaction",
+  "term": {
+    "type": "period",
+    "from": { "type": "date", "date": "2026-02-02" },
+    "period": { "unit": "hours", "count": 6, "start": { "at": "09:30:00" } }
+  },
+  "action": { "type": "general", "performed_at": "2026-02-02T15:25:00" }
+}

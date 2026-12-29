@@ -1,0 +1,39 @@
+{
+  "checks": [
+    {
+      "type": "working_notice",
+      "input": {
+        "basis": "reorganization",
+        "standard_case": true,
+        "anchor": "2025-10-31"
+      }
+    },
+    {
+      "type": "capacity",
+      "input": {
+        "age": 16,
+        "status": "ordinary",
+        "transaction": "open_bank_account",
+        "consent": "none"
+      }
+    },
+    {
+      "type": "power",
+      "input": {
+        "issued": { "known": "2024-02-29" },
+        "notarized": false,
+        "for_abroad": false
+      }
+    },
+    {
+      "type": "vote",
+      "input": {
+        "mode": "absentee",
+        "standard_case": true,
+        "total": 10,
+        "participants": 5,
+        "in_favor": 3
+      }
+    }
+  ]
+}

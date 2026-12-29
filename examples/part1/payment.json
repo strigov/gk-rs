@@ -1,0 +1,35 @@
+{
+  "checks": [
+    {
+      "type": "allocation",
+      "input": {
+        "standard_case": true,
+        "payment_kopecks": 100000,
+        "costs_kopecks": 15000,
+        "interest_kopecks": 25000,
+        "principal_kopecks": 200000
+      }
+    },
+    {
+      "type": "offset",
+      "input": {
+        "standard_case": true,
+        "as_of": "2026-04-10",
+        "statement": { "received_on": "2026-04-09" },
+        "relationship": "reciprocal",
+        "prohibition": "none",
+        "active": {
+          "amount_kopecks": 90000,
+          "arose_on": "2026-03-03",
+          "due": { "fixed": "2026-04-01" },
+          "limitation_expired": false
+        },
+        "passive": {
+          "amount_kopecks": 140000,
+          "payable_from": "2026-04-02",
+          "limitation_expired": false
+        }
+      }
+    }
+  ]
+}

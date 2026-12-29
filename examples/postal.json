@@ -1,0 +1,19 @@
+{
+  "source": "transaction",
+  "term": {
+    "type": "period",
+    "from": {
+      "type": "event",
+      "event": {
+        "name": "Подписание акта",
+        "occurred_on": { "known": "2025-01-31" }
+      }
+    },
+    "period": { "unit": "days", "count": 30 }
+  },
+  "action": {
+    "type": "postal",
+    "document": "notice",
+    "accepted_at": "2025-03-03T23:59:59.999"
+  }
+}

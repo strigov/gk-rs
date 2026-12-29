@@ -1,0 +1,8 @@
+{
+  "source": "law",
+  "term": {
+    "type": "event",
+    "event": { "name": "Наступление весны" },
+    "inevitable": { "known": true }
+  }
+}

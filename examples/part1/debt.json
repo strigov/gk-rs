@@ -1,0 +1,25 @@
+{
+  "checks": [
+    {
+      "type": "demand_claim",
+      "input": {
+        "standard_case": true,
+        "incurred_on": "2023-10-20",
+        "demanded_on": "2024-02-17",
+        "as_of": "2026-12-29"
+      }
+    },
+    {
+      "type": "interest",
+      "input": {
+        "standard_case": true,
+        "principal_kopecks": 10000000,
+        "from": "2024-02-27",
+        "through": "2024-03-01",
+        "rates": [
+          { "from": "2024-02-27", "through": "2024-03-01", "basis_points": 1600 }
+        ]
+      }
+    }
+  ]
+}

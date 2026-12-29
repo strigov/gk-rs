@@ -1,0 +1,12 @@
+{
+  "source": "transaction",
+  "term": {
+    "type": "period",
+    "from": { "type": "date", "date": "2025-01-31" },
+    "period": { "unit": "months", "count": 1 }
+  },
+  "action": {
+    "type": "general",
+    "performed_at": "2025-02-28T23:59:59"
+  }
+}
